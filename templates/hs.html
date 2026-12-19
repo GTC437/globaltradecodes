@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_crumbs.html" %}
+<div class="grid lg:grid-cols-[1fr_300px] gap-8 mt-4">
+  <article class="min-w-0">
+    <p class="text-sm text-steel">HS {{ level_name|lower }}{% if section %} · Section {{ section }}{% endif %}</p>
+    <h1 class="mt-1 flex flex-wrap items-center gap-3">
+      <span class="font-mono text-3xl md:text-4xl font-medium bg-stamp text-stampink px-3 py-1 rounded">{{ fmt_hs(r.code) }}</span>
+      <button type="button" data-copy="{{ r.code }}" class="rounded border border-rule bg-white px-3 py-1.5 text-sm font-medium hover:bg-paper">Copy code</button>
+    </h1>
+    <p class="mt-4 font-serif text-xl md:text-2xl leading-snug max-w-3xl">{{ r.desc }}</p>
+
+    <dl class="mt-6 bg-white border border-rule rounded divide-y divide-rule text-sm">
+      <div class="flex gap-4 px-4 py-2"><dt class="w-40 text-steel">Code</dt><dd class="font-mono">{{ r.code }} ({{ r.code|length }} digits)</dd></div>
+      <div class="flex gap-4 px-4 py-2"><dt class="w-40 text-steel">Level</dt><dd>{{ level_name }}</dd></div>
+      {% if chapter and r.level > 2 %}<div class="flex gap-4 px-4 py-2"><dt class="w-40 text-steel">Chapter</dt><dd><a class="text-link hover:underline" href="/hs-code/{{ chapter.code }}">{{ chapter.code }}: {{ chapter.desc }}</a></dd></div>{% endif %}
+      {% if heading and r.level > 4 %}<div class="flex gap-4 px-4 py-2"><dt class="w-40 text-steel">Heading</dt><dd><a class="text-link hover:underline" href="/hs-code/{{ heading.code }}">{{ heading.code }}: {{ heading.desc }}</a></dd></div>{% endif %}
+    </dl>
+
+    <div class="my-6">{{ ad('IN_CONTENT', ad_in_content, 'min-h-[250px]') }}</div>
+
+    <section class="prose-lite">
+      <h2>About HS code {{ fmt_hs(r.code) }}</h2>
+      <p>HS code {{ fmt_hs(r.code) }} is a {{ level_name|lower }} of the Harmonized System, the international product nomenclature maintained by the World Customs Organization. It covers: {{ r.desc }}.
+      {% if r.level == 6 %}The first six digits are the same in every country that uses the HS; national tariff schedules add more digits for local duty rates and statistics.{% elif r.level == 4 %}Headings are split into six-digit subheadings, which are the level shared internationally.{% else %}Chapters group related headings. Open a heading below to reach the six-digit subheadings.{% endif %}</p>
+    </section>
+
+    {% if children %}
+    <section class="mt-6">
+      <h2 class="font-serif text-xl font-semibold">Codes inside {{ fmt_hs(r.code) }}{% if n_children > children|length %} (first {{ children|length }} of {{ n_children }}){% endif %}</h2>
+      <ul class="mt-2 bg-white border border-rule rounded divide-y divide-rule text-sm">
+        {% for c in children %}<li><a class="flex gap-3 px-4 py-2 hover:bg-paper" href="/hs-code/{{ c.code }}"><span class="font-mono w-20 shrink-0">{{ fmt_hs(c.code) }}</span><span>{{ c.desc }}</span></a></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if siblings %}
+    <section class="mt-6">
+      <h2 class="font-serif text-xl font-semibold">Related codes</h2>
+      <ul class="mt-2 bg-white border border-rule rounded divide-y divide-rule text-sm">
+        {% for c in siblings %}<li><a class="flex gap-3 px-4 py-2 hover:bg-paper" href="/hs-code/{{ c.code }}"><span class="font-mono w-20 shrink-0">{{ fmt_hs(c.code) }}</span><span>{{ c.desc }}</span></a></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <nav class="mt-6 flex justify-between gap-4 text-sm" aria-label="Previous and next code">
+      {% if prev_c %}<a class="text-link hover:underline" href="/hs-code/{{ prev_c.code }}">&larr; {{ fmt_hs(prev_c.code) }}</a>{% else %}<span></span>{% endif %}
+      {% if next_c %}<a class="text-link hover:underline" href="/hs-code/{{ next_c.code }}">{{ fmt_hs(next_c.code) }} &rarr;</a>{% endif %}
+    </nav>
+    <p class="mt-6 text-xs text-steel">Reference only. Confirm duty rates and national tariff lines with the customs authority of the importing country. <a class="underline" href="/disclaimer">Disclaimer</a>.</p>
+  </article>
+  <aside class="min-w-0"><div class="lg:sticky lg:top-4">{{ ad('SIDEBAR', ad_sidebar, 'min-h-[250px]') }}</div></aside>
+</div>
+{% endblock %}

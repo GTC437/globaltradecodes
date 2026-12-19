@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_crumbs.html" %}
+<div class="grid lg:grid-cols-[1fr_300px] gap-8 mt-4">
+  <div class="min-w-0">
+    <h1 class="font-serif text-3xl font-semibold tracking-tight">{{ h1 }}</h1>
+    <p class="mt-2 text-steel">{{ intro }}</p>
+    <ul class="mt-5 bg-white border border-rule rounded divide-y divide-rule text-sm">
+      {% for label, sub, url in items %}
+      {% if loop.index == 12 %}<li class="p-3">{{ ad('IN_CONTENT', ad_in_content, 'min-h-[250px]') }}</li>{% endif %}
+      <li><a class="flex flex-wrap gap-x-4 px-4 py-2 hover:bg-paper" href="{{ url }}"><span class="font-medium">{{ label }}</span><span class="text-steel">{{ sub }}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% if pager %}
+    <nav class="mt-5 flex justify-between text-sm" aria-label="Pagination">
+      {% if pager.prev %}<a class="text-link hover:underline" href="{{ pager.prev }}">&larr; Previous</a>{% else %}<span></span>{% endif %}
+      <span class="text-steel">Page {{ pager.n }} of {{ pager.total }}</span>
+      {% if pager.next %}<a class="text-link hover:underline" href="{{ pager.next }}">Next &rarr;</a>{% else %}<span></span>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+  <aside class="min-w-0"><div class="lg:sticky lg:top-4">{{ ad('SIDEBAR', ad_sidebar, 'min-h-[250px]') }}</div></aside>
+</div>
+{% endblock %}

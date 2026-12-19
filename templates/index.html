@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="py-6">
+  <h1 class="font-serif text-3xl md:text-4xl font-semibold tracking-tight max-w-3xl">Look up any HS tariff code, bank code or exchange rate</h1>
+  <p class="mt-3 text-steel max-w-2xl">{{ '{:,}'.format(n_hs) }} Harmonized System codes, {{ '{:,}'.format(n_banks) }} bank entries across {{ n_countries }} countries, and ECB reference rates. Rebuilt every day.</p>
+  <div class="mt-5 max-w-3xl">{{ search_box('lg') }}</div>
+</section>
+
+<div class="grid lg:grid-cols-[1fr_300px] gap-8 mt-4">
+  <div class="min-w-0">
+    <section id="iban" class="bg-white border border-rule rounded p-5">
+      <h2 class="font-serif text-xl font-semibold">IBAN validator</h2>
+      <p class="text-sm text-steel mt-1">Checks length and the MOD-97 check digits in your browser. Nothing is uploaded.</p>
+      <div class="mt-3 flex flex-col sm:flex-row gap-2">
+        <input id="iban-in" type="text" autocomplete="off" spellcheck="false" placeholder="GB82 WEST 1234 5698 7654 32"
+               class="flex-1 rounded border border-rule px-3 py-2 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-link">
+        <button id="iban-go" type="button" class="rounded bg-ink text-white px-4 py-2 text-sm font-medium">Validate IBAN</button>
+      </div>
+      <div id="iban-out" class="mt-3 min-h-[132px] text-sm" aria-live="polite"></div>
+    </section>
+
+    <div class="my-6">{{ ad('IN_CONTENT', ad_in_content, 'min-h-[250px]') }}</div>
+
+    <section class="bg-white border border-rule rounded p-5">
+      <h2 class="font-serif text-xl font-semibold">Browse HS chapters</h2>
+      <ul class="mt-3 grid sm:grid-cols-2 gap-x-6 divide-y sm:divide-y-0 divide-rule">
+        {% for c in chapters %}
+        <li class="py-1.5 border-b border-rule/60"><a class="hover:underline" href="/hs-code/{{ c.code }}"><span class="font-mono text-sm bg-stamp text-stampink px-1.5 py-0.5 rounded mr-2">{{ c.code }}</span>{{ c.desc[:70] }}{{ '…' if c.desc|length > 70 }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {% if rates.rates %}
+    <section class="mt-6 bg-white border border-rule rounded p-5">
+      <h2 class="font-serif text-xl font-semibold">Reference exchange rates</h2>
+      <p class="text-sm text-steel mt-1">1 {{ rates.base }} in each currency. European Central Bank rates, published {{ rates.date }}.</p>
+      <dl class="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-1 font-mono text-sm">
+        {% for cur, val in rates.rates.items()|sort %}<div class="flex justify-between border-b border-rule/60 py-1"><dt>{{ cur }}</dt><dd>{{ '%.4f'|format(val) }}</dd></div>{% endfor %}
+      </dl>
+    </section>
+    {% endif %}
+  </div>
+  <aside class="min-w-0"><div class="lg:sticky lg:top-4">{{ ad('SIDEBAR', ad_sidebar, 'min-h-[250px]') }}</div></aside>
+</div>
+
+<script>
+(function () {
+  var L = {AD:24,AE:23,AL:28,AT:20,AZ:28,BA:20,BE:16,BG:22,BH:22,BR:29,BY:28,CH:21,CR:22,CY:28,CZ:24,DE:22,DK:18,DO:28,EE:20,EG:29,ES:24,FI:18,FO:18,FR:27,GB:22,GE:22,GI:23,GL:18,GR:27,GT:28,HR:21,HU:28,IE:22,IL:23,IQ:23,IS:26,IT:27,JO:30,KW:30,KZ:20,LB:28,LC:32,LI:21,LT:20,LU:20,LV:21,LY:25,MC:27,MD:24,ME:22,MK:19,MR:27,MT:31,MU:30,NL:18,NO:15,PK:24,PL:28,PS:29,PT:25,QA:29,RO:24,RS:22,SA:24,SC:31,SE:24,SI:19,SK:24,SM:27,ST:25,SV:28,TL:23,TN:24,TR:26,UA:29,VA:22,VG:24,XK:20};
+  var inp = document.getElementById('iban-in'), out = document.getElementById('iban-out');
+  function mod97(s) {
+    var r = s.slice(4) + s.slice(0, 4), rem = 0;
+    for (var i = 0; i < r.length; i++) {
+      var c = r.charCodeAt(i), v = c >= 65 ? String(c - 55) : r[i];
+      for (var k = 0; k < v.length; k++) rem = (rem * 10 + (v.charCodeAt(k) - 48)) % 97;
+    }
+    return rem;
+  }
+  function row(k, v) { return '<div class="flex justify-between gap-4 border-b border-rule/60 py-1"><dt class="text-steel">' + k + '</dt><dd class="font-mono break-all text-right">' + v + '</dd></div>'; }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function check() {
+    var raw = inp.value, s = raw.replace(/\s+/g, '').toUpperCase();
+    if (!s) { out.innerHTML = '<p class="text-steel">Enter an IBAN to check it.</p>'; return; }
+    var problems = [];
+    if (!/^[A-Z0-9]+$/.test(s)) problems.push('Only letters and digits are allowed.');
+    if (!/^[A-Z]{2}[0-9]{2}/.test(s)) problems.push('An IBAN starts with a 2-letter country code and 2 check digits.');
+    var cc = s.slice(0, 2), exp = L[cc];
+    if (/^[A-Z]{2}/.test(s) && !exp) problems.push('Country code ' + esc(cc) + ' does not use IBAN.');
+    if (exp && s.length !== exp) problems.push('Length is ' + s.length + ', ' + cc + ' IBANs have ' + exp + ' characters.');
+    var ok = !problems.length && mod97(s) === 1;
+    if (!problems.length && !ok) problems.push('Check digits do not match (MOD-97 result is not 1). Look for a typo.');
+    var html = ok
+      ? '<p class="font-medium text-green-800 bg-green-50 border border-green-200 rounded px-3 py-2">Valid IBAN</p>'
+      : '<p class="font-medium text-red-800 bg-red-50 border border-red-200 rounded px-3 py-2">Not valid: ' + problems.join(' ') + '</p>';
+    html += '<dl class="mt-2">' + row('Formatted', esc(s.replace(/(.{4})/g, '$1 ').trim())) + row('Country', esc(s.slice(0, 2))) +
+            row('Check digits', esc(s.slice(2, 4))) + row('BBAN (account part)', esc(s.slice(4))) + '</dl>';
+    out.innerHTML = html;
+  }
+  document.getElementById('iban-go').addEventListener('click', check);
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,9 @@
+bank_name,swift_bic,routing_number,city,state,country,address
+"JPMorgan Chase Bank, N.A.",CHASUS33,021000021,New York,NY,United States,
+"Citibank, N.A.",CITIUS33,021000089,New York,NY,United States,
+"Wells Fargo Bank, N.A.",WFBIUS6S,121000248,San Francisco,CA,United States,
+Deutsche Bank AG,DEUTDEFF,,Frankfurt am Main,,Germany,
+HSBC UK Bank plc,HBUKGB4B,,London,,United Kingdom,
+BNP Paribas,BNPAFRPP,,Paris,,France,
+Barclays Bank PLC,BARCGB22,,London,,United Kingdom,
+UBS Switzerland AG,UBSWCHZH80A,,Zurich,,Switzerland,

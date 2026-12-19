@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_crumbs.html" %}
+<div class="grid lg:grid-cols-[1fr_300px] gap-8 mt-4">
+  <article class="min-w-0">
+    <h1 class="font-serif text-3xl font-semibold tracking-tight">{{ b.name }}</h1>
+    {% if loc %}<p class="mt-1 text-steel">{{ loc }}</p>{% endif %}
+
+    <div class="mt-5 grid sm:grid-cols-2 gap-3">
+      {% if b.swift %}
+      <div class="bg-white border border-rule rounded p-4"><p class="text-sm text-steel">SWIFT/BIC code</p>
+        <p class="mt-1 flex items-center gap-3 flex-wrap"><span class="font-mono text-2xl bg-stamp text-stampink px-2 py-0.5 rounded">{{ b.swift }}</span>
+        <button type="button" data-copy="{{ b.swift }}" class="rounded border border-rule px-3 py-1 text-sm font-medium hover:bg-paper">Copy code</button></p></div>
+      {% endif %}
+      {% if b.routing %}
+      <div class="bg-white border border-rule rounded p-4"><p class="text-sm text-steel">ABA routing number</p>
+        <p class="mt-1 flex items-center gap-3 flex-wrap"><span class="font-mono text-2xl bg-stamp text-stampink px-2 py-0.5 rounded">{{ b.routing }}</span>
+        <button type="button" data-copy="{{ b.routing }}" class="rounded border border-rule px-3 py-1 text-sm font-medium hover:bg-paper">Copy code</button></p></div>
+      {% endif %}
+    </div>
+
+    <div class="my-6">{{ ad('IN_CONTENT', ad_in_content, 'min-h-[250px]') }}</div>
+
+    <dl class="bg-white border border-rule rounded divide-y divide-rule text-sm">
+      <div class="flex gap-4 px-4 py-2"><dt class="w-40 text-steel">Bank</dt><dd>{{ b.name }}</dd></div>
+      {% if b.city %}<div class="flex gap-4 px-4 py-2"><dt class="w-40 text-steel">City</dt><dd>{{ b.city }}</dd></div>{% endif %}
+      {% if b.state %}<div class="flex gap-4 px-4 py-2"><dt class="w-40 text-steel">State / region</dt><dd>{{ b.state }}</dd></div>{% endif %}
+      <div class="flex gap-4 px-4 py-2"><dt class="w-40 text-steel">Country</dt><dd><a class="text-link hover:underline" href="/banks/{{ trail[2][1].split('/')[-1] }}">{{ b.country }}</a></dd></div>
+      {% if b.national %}<div class="flex gap-4 px-4 py-2"><dt class="w-40 text-steel">National bank code{{ 's' if b.national|length > 1 }}</dt><dd class="font-mono">{{ b.national|join(', ') }}</dd></div>{% endif %}
+      {% if b.address %}<div class="flex gap-4 px-4 py-2"><dt class="w-40 text-steel">Address</dt><dd>{{ b.address }}</dd></div>{% endif %}
+    </dl>
+
+    {% if swift_parts %}
+    <section class="prose-lite">
+      <h2>How the SWIFT/BIC {{ b.swift }} breaks down</h2>
+      <p>A BIC has 8 or 11 characters. Here: bank code <strong class="font-mono">{{ swift_parts.bank }}</strong>, country <strong class="font-mono">{{ swift_parts.country }}</strong>, location <strong class="font-mono">{{ swift_parts.location }}</strong>, branch <strong class="font-mono">{{ swift_parts.branch }}</strong>.</p>
+    </section>
+    {% endif %}
+
+    <p class="mt-5 text-sm text-steel border-l-4 border-stamp pl-3 max-w-2xl">Bank codes change. Confirm the details with the recipient's bank before sending a payment. <a class="underline" href="/disclaimer">Disclaimer</a>.</p>
+
+    {% if related %}
+    <section class="mt-6">
+      <h2 class="font-serif text-xl font-semibold">Other banks in {{ b.country }}</h2>
+      <ul class="mt-2 bg-white border border-rule rounded divide-y divide-rule text-sm">
+        {% for x in related %}<li><a class="flex flex-wrap gap-x-3 px-4 py-2 hover:bg-paper" href="/bank/{{ x.slug }}"><span>{{ x.name }}</span><span class="font-mono text-steel">{{ x.swift or x.routing }}</span>{% if x.city %}<span class="text-steel">{{ x.city }}</span>{% endif %}</a></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </article>
+  <aside class="min-w-0"><div class="lg:sticky lg:top-4">{{ ad('SIDEBAR', ad_sidebar, 'min-h-[250px]') }}</div></aside>
+</div>
+{% endblock %}

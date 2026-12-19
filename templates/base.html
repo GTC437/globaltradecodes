@@ -1,0 +1,154 @@
+{# Ad slot macro: fixed min-height => zero layout shift. Paste ad code in config.py (AD_TOP / AD_IN_CONTENT / AD_SIDEBAR). #}
+{% macro ad(name, html, height_class) %}
+{% if html or show_placeholders %}
+<!-- AD_SLOT_{{ name }} -->
+<div class="ad-slot {{ height_class }} w-full overflow-hidden flex items-center justify-center {% if not html %}border border-dashed border-rule text-xs text-steel{% endif %}" data-ad-slot="{{ name|lower }}" aria-label="Advertisement">
+{% if html %}{{ html|safe }}{% else %}Ad space ({{ name|lower|replace('_',' ') }}){% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro search_box(size='md') %}
+<div class="relative w-full">
+  <label class="sr-only" for="q-{{ size }}">Search HS codes and banks</label>
+  <input id="q-{{ size }}" data-search type="search" autocomplete="off" spellcheck="false"
+         placeholder="Search a code, product or bank: 8517.13, smartphone, CHASUS33, Deutsche Bank"
+         class="w-full rounded border border-rule bg-white text-ink placeholder-steel focus:outline-none focus:ring-2 focus:ring-link {{ 'px-4 py-3 text-base' if size == 'lg' else 'px-3 py-2 text-sm' }}">
+  <ul data-results hidden class="absolute z-30 mt-1 w-full max-h-96 overflow-auto rounded border border-rule bg-white shadow-lg divide-y divide-rule text-sm"></ul>
+</div>
+{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ canonical }}">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site_name }}">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101A2B'/%3E%3Cpath d='M8 21h16M8 16h16M8 11h10' stroke='%23FFD58A' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { ink: '#101A2B', paper: '#F2F4F7', rule: '#D6DCE5', steel: '#5A6678', link: '#1D4ED8', stamp: '#FFF1D6', stampink: '#8A4B08' },
+  fontFamily: { sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'], serif: ['"Source Serif 4"', 'Georgia', 'serif'], mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'] }
+} } };
+</script>
+<style>
+  html { scroll-padding-top: 1rem; }
+  .prose-lite h2 { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 1.25rem; margin: 1.75rem 0 .5rem; }
+  .prose-lite p, .prose-lite li { line-height: 1.7; max-width: 70ch; }
+  .prose-lite p { margin: .75rem 0; } .prose-lite ul { list-style: disc; padding-left: 1.25rem; }
+  .prose-lite a { color: #1D4ED8; text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+<!-- AD_HEAD_SCRIPT (set AD_HEAD_SCRIPT in config.py) -->
+{{ ad_head|safe }}
+{% if ld %}<script type="application/ld+json">{{ ld|tojson }}</script>{% endif %}
+</head>
+<body class="bg-paper text-ink font-sans antialiased">
+<header class="bg-ink text-white">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
+    <a href="/" class="font-serif text-xl font-semibold tracking-tight whitespace-nowrap">{{ site_name }}</a>
+    <div class="flex-1 text-ink">{{ search_box('md') }}</div>
+    <nav class="flex gap-4 text-sm text-white/80 whitespace-nowrap" aria-label="Main">
+      <a class="hover:text-white" href="/hs-codes">HS codes</a>
+      <a class="hover:text-white" href="/banks">Bank codes</a>
+      <a class="hover:text-white" href="/#iban">IBAN check</a>
+    </nav>
+  </div>
+  {% if ticker %}
+  <div class="border-t border-white/10 bg-black/20">
+    <div class="max-w-6xl mx-auto px-4 h-9 flex items-center gap-5 overflow-x-auto whitespace-nowrap text-xs font-mono text-white/80" aria-label="Daily reference exchange rates">
+      <span class="text-white/50">EUR 1 =</span>
+      {% for cur, val in ticker %}<span>{{ cur }} <span class="text-white">{{ '%.4f'|format(val) }}</span></span>{% endfor %}
+      <span class="text-white/50 ml-auto">ECB {{ rates.date or today }}</span>
+    </div>
+  </div>
+  {% endif %}
+</header>
+
+<main class="max-w-6xl mx-auto px-4 py-6">
+  {{ ad('TOP', ad_top, 'min-h-[90px]') }}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="border-t border-rule mt-10 bg-white">
+  <div class="max-w-6xl mx-auto px-4 py-8 text-sm text-steel flex flex-col gap-4 md:flex-row md:justify-between">
+    <div>
+      <p class="font-semibold text-ink">{{ site_name }}</p>
+      <p>{{ tagline }}.</p>
+      <p class="mt-2">Last updated: <time datetime="{{ today }}">{{ today }}</time></p>
+    </div>
+    <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
+      <a href="/about" class="hover:text-ink">About</a>
+      <a href="/contact" class="hover:text-ink">Contact</a>
+      <a href="/privacy" class="hover:text-ink">Privacy</a>
+      <a href="/terms" class="hover:text-ink">Terms</a>
+      <a href="/disclaimer" class="hover:text-ink">Disclaimer</a>
+    </nav>
+  </div>
+  <p class="max-w-6xl mx-auto px-4 pb-6 text-xs text-steel">&copy; {{ year }} {{ site_name }}. Reference information only; verify before relying on it for payments or customs filings.</p>
+</footer>
+
+<script>
+(function () {
+  // ---- copy buttons
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]'); if (!b) return;
+    var text = b.getAttribute('data-copy');
+    var done = function () { var o = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = o; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done);
+    else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+  });
+  // ---- instant search over /search-index.json (loaded on first focus)
+  var idx = null, loading = null;
+  function load() {
+    if (idx) return Promise.resolve(idx);
+    if (!loading) loading = fetch('/search-index.json').then(function (r) { return r.json(); }).then(function (d) {
+      idx = d.map(function (r) { var h = (r[1] + ' ' + r[2] + ' ' + r[3].split('/').pop()).toLowerCase(); return { r: r, h: h + ' ' + h.replace(/\./g, '') }; });
+      return idx;
+    });
+    return loading;
+  }
+  document.querySelectorAll('[data-search]').forEach(function (inp) {
+    var box = inp.parentElement.querySelector('[data-results]');
+    inp.addEventListener('focus', load);
+    inp.addEventListener('input', function () {
+      var q = inp.value.trim().toLowerCase();
+      if (q.length < 2) { box.hidden = true; return; }
+      load().then(function (data) {
+        var toks = q.split(/\s+/), hits = [];
+        for (var i = 0; i < data.length && hits.length < 300; i++) {
+          var ok = true;
+          for (var j = 0; j < toks.length; j++) { if (data[i].h.indexOf(toks[j]) === -1 && data[i].h.indexOf(toks[j].replace(/\./g, '')) === -1) { ok = false; break; } }
+          if (ok) hits.push(data[i].r);
+        }
+        hits.sort(function (a, b) { return (b[1].toLowerCase().indexOf(q) === 0) - (a[1].toLowerCase().indexOf(q) === 0); });
+        box.textContent = '';
+        if (!hits.length) { var li = document.createElement('li'); li.className = 'px-3 py-2 text-steel'; li.textContent = 'No matches'; box.appendChild(li); }
+        hits.slice(0, 20).forEach(function (r) {
+          var li = document.createElement('li'), a = document.createElement('a');
+          a.href = r[3]; a.className = 'block px-3 py-2 hover:bg-paper';
+          var t = document.createElement('span'); t.className = r[0] === 'h' ? 'font-mono font-medium mr-2' : 'font-medium mr-2'; t.textContent = r[1];
+          var s = document.createElement('span'); s.className = 'text-steel'; s.textContent = r[2].length > 90 ? r[2].slice(0, 89) + '…' : r[2];
+          a.appendChild(t); a.appendChild(s); li.appendChild(a); box.appendChild(li);
+        });
+        box.hidden = false;
+      });
+    });
+    document.addEventListener('click', function (e) { if (!inp.parentElement.contains(e.target)) box.hidden = true; });
+  });
+})();
+</script>
+</body>
+</html>
