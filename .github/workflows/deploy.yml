@@ -1,0 +1,62 @@
+name: Daily build and deploy
+
+on:
+  schedule:
+    - cron: '0 2 * * *'        # every day at 02:00 UTC
+  workflow_dispatch:           # "Run workflow" button
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'data/cache/**'
+      - 'README.md'
+
+permissions:
+  contents: write              # lets the job commit refreshed data snapshots
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build site (downloads fresh data)
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}              # optional repo variable, e.g. https://globaltradecodes.com
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}    # optional repo variable
+          BANKS_CSV_URL: ${{ vars.BANKS_CSV_URL }}    # optional repo variable
+        run: |
+          # empty variables must not override config.py defaults
+          for v in SITE_URL CONTACT_EMAIL BANKS_CSV_URL; do [ -z "${!v}" ] && unset "$v"; done
+          python build.py
+
+      - name: Commit refreshed data snapshots
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cache
+          if git diff --cached --quiet; then
+            echo "No data changes"
+          else
+            git commit -m "chore: daily data refresh $(date -u +%F)"
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=globaltradecodes --branch=main --commit-dirty=true
