@@ -106,7 +106,7 @@ LASTMOD_ALL_TODAY = True
 
 # ------------------------------------------------------------------ AD NETWORK
 # Paste your network's snippets here ONCE. They are injected into every page.
-AD_HEAD_SCRIPT = ""   # e.g. AdSense: <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXX" crossorigin="anonymous"></script>
+AD_HEAD_SCRIPT = '<meta name="google-site-verification" content="8iufMazYmmzS3NYHRUafucOs-zRVlJHdLm7t8zKwk04" />'   # e.g. AdSense: <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXX" crossorigin="anonymous"></script>
 AD_TOP = """
 <script>
   atOptions = {
